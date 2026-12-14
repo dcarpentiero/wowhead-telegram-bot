@@ -1,5 +1,4 @@
 #feed=all
-https://www.wowhead.com/news=384218/duplicates-for-days-augmentation-evoker-patch-12-2-tier-set-review
 https://www.wowhead.com/news=384215/fun-but-needs-tweaks-holy-paladin-patch-12-2-tier-set-review
 https://www.wowhead.com/news=384214/strong-but-not-rotationally-impactful-devourer-demon-hunter-patch-12-2-tier-set
 https://www.wowhead.com/news=384206/interesting-but-bugged-unholy-death-knight-patch-12-2-tier-set-review
