@@ -1,3 +1,4 @@
+import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -18,11 +19,13 @@ import org.w3c.dom.NodeList;
 
 public class WowheadBot {
 
-    static final String FEED = "https://www.wowhead.com/news/rss/retail";
+    static final String FEED = "https://www.wowhead.com/news/rss/all";
     static final Path SEEN_FILE = Path.of("seen.txt");
-    static final int MAX_SEEN = 300;
+    // Prima riga di seen.txt: se manca (file vecchio, feed diverso) la prima esecuzione e' silenziosa
+    static final String MARKER = "#feed=all";
+    static final int MAX_SEEN = 500;
 
-    record Article(String title, String link) {}
+    record Article(String title, String link, List<String> tags) {}
 
     public static void main(String[] args) throws Exception {
         String token = System.getenv("TELEGRAM_TOKEN");
@@ -32,16 +35,22 @@ public class WowheadBot {
         }
 
         HttpClient http = HttpClient.newHttpClient();
-        List<Article> articles = readFeed(http); // dal più recente al più vecchio
+        List<Article> articles = readFeed(http); // dal piu' recente al piu' vecchio
 
-        boolean firstRun = !Files.exists(SEEN_FILE);
         Set<String> seen = new LinkedHashSet<>();
-        if (!firstRun) {
-            seen.addAll(Files.readAllLines(SEEN_FILE));
+        boolean migrated = false;
+        if (Files.exists(SEEN_FILE)) {
+            List<String> lines = Files.readAllLines(SEEN_FILE);
+            migrated = !lines.isEmpty() && lines.get(0).equals(MARKER);
+            if (migrated) {
+                for (String l : lines) {
+                    if (!l.isBlank() && !l.equals(MARKER)) seen.add(l);
+                }
+            }
         }
 
-        // Prima esecuzione: segna tutto come già visto, senza inviare nulla
-        if (firstRun) {
+        // Prima esecuzione (o file di un altro feed): segna tutto come visto, senza inviare nulla
+        if (!migrated) {
             for (Article a : articles) seen.add(a.link());
             save(seen);
             System.out.println("Prima esecuzione: " + articles.size() + " articoli segnati come visti.");
@@ -52,16 +61,18 @@ public class WowheadBot {
         for (Article a : articles) {
             if (!seen.contains(a.link())) fresh.add(a);
         }
-        Collections.reverse(fresh); // invia dal più vecchio al più nuovo
+        Collections.reverse(fresh); // invia dal piu' vecchio al piu' nuovo
 
         try {
-            for (Article a : fresh) {
+            for (int i = 0; i < fresh.size(); i++) {
+                Article a = fresh.get(i);
                 send(http, token, chatId, a);
                 seen.add(a.link());
                 System.out.println("Inviato: " + a.title());
+                if (i < fresh.size() - 1) Thread.sleep(1100); // evita i limiti di Telegram
             }
         } finally {
-            save(seen); // salva anche se un invio fallisce a metà
+            save(seen); // salva anche se un invio fallisce a meta'
         }
     }
 
@@ -79,7 +90,7 @@ public class WowheadBot {
         f.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
         f.setXIncludeAware(false);
         f.setExpandEntityReferences(false);
-        Document doc = f.newDocumentBuilder().parse(new java.io.ByteArrayInputStream(res.body()));
+        Document doc = f.newDocumentBuilder().parse(new ByteArrayInputStream(res.body()));
 
         List<Article> out = new ArrayList<>();
         NodeList items = doc.getElementsByTagName("item");
@@ -87,7 +98,15 @@ public class WowheadBot {
             Element item = (Element) items.item(i);
             String title = text(item, "title");
             String link = text(item, "link");
-            if (!title.isBlank() && !link.isBlank()) out.add(new Article(title, link));
+            if (title.isBlank() || link.isBlank()) continue;
+
+            List<String> tags = new ArrayList<>();
+            NodeList cats = item.getElementsByTagName("category");
+            for (int c = 0; c < cats.getLength(); c++) {
+                String t = cats.item(c).getTextContent().trim();
+                if (!t.isEmpty()) tags.add(t);
+            }
+            out.add(new Article(title, link, tags));
         }
         return out;
     }
@@ -97,11 +116,23 @@ public class WowheadBot {
         return nl.getLength() == 0 ? "" : nl.item(0).getTextContent().trim();
     }
 
+    // Etichette come hashtag: in Telegram basta toccarle per filtrare (#Forever, #Live, #PTR...)
+    static String buildText(Article a) {
+        Set<String> hashtags = new LinkedHashSet<>();
+        for (String t : a.tags()) {
+            String clean = t.replaceAll("[^\\p{L}\\p{N}_]", "");
+            if (!clean.isEmpty()) hashtags.add("#" + clean);
+        }
+        StringBuilder sb = new StringBuilder();
+        if (!hashtags.isEmpty()) sb.append(String.join(" ", hashtags)).append("\n");
+        sb.append("<b>").append(escape(a.title())).append("</b>\n").append(a.link());
+        return sb.toString();
+    }
+
     static void send(HttpClient http, String token, String chatId, Article a) throws Exception {
-        String text = "<b>" + escape(a.title()) + "</b>\n" + a.link();
         String body = "chat_id=" + enc(chatId)
                 + "&parse_mode=HTML"
-                + "&text=" + enc(text);
+                + "&text=" + enc(buildText(a));
         HttpRequest req = HttpRequest.newBuilder(
                         URI.create("https://api.telegram.org/bot" + token + "/sendMessage"))
                 .header("Content-Type", "application/x-www-form-urlencoded")
@@ -116,7 +147,10 @@ public class WowheadBot {
     static void save(Set<String> seen) throws Exception {
         List<String> all = new ArrayList<>(seen);
         if (all.size() > MAX_SEEN) all = all.subList(all.size() - MAX_SEEN, all.size());
-        Files.write(SEEN_FILE, all);
+        List<String> lines = new ArrayList<>();
+        lines.add(MARKER);
+        lines.addAll(all);
+        Files.write(SEEN_FILE, lines);
     }
 
     static String enc(String s) {
