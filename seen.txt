@@ -58,3 +58,5 @@ https://www.wowhead.com/news=384245/new-season-3-dungeon-dungeon-testing-starts-
 https://www.wowhead.com/news=384168/how-to-open-the-locked-doors-in-barrow-deeps-to-fight-final-raid-bosses
 https://www.wowhead.com/news=384247/hidden-ninth-boss-discovered-in-barrow-deeps-raid-wow-forever
 https://www.wowhead.com/news=384248/health-and-damage-nerfs-to-barrow-deeps-and-hyjal-summit-raids-wow-forever
+https://www.wowhead.com/news=384250/new-class-tuning-and-new-gathering-reagents-patch-12-2-ptr-development-notes
+https://www.wowhead.com/news=384251/play-radiant-screams-with-the-world-of-warcraft-team-tomorrow-on-12-2-ptr
