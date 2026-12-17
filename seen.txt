@@ -75,3 +75,4 @@ https://www.wowhead.com/news=384268/hardcore-wow-forever-now-available-for-ptr-t
 https://www.wowhead.com/news=384265/all-new-items-discovered-in-wow-forever-yesterday-barrow-deeps-final-bosses
 https://www.wowhead.com/news=384272/blizzard-confirms-raid-lockouts-reset-correctly-despite-group-finder-ui-showing
 https://www.wowhead.com/news=384273/wild-king-nerfed-by-60-health-absolutely-massive-nerfs-to-barrow-deeps-and-hyjal
+https://www.wowhead.com/news=384276/additional-changes-to-last-two-bosses-of-hyjal-summit
