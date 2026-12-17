@@ -73,3 +73,4 @@ https://www.wowhead.com/news=384266/blizzard-under-ddos-attack-december-16th
 https://www.wowhead.com/news=384267/new-22-slot-bag-available-in-wow-forever
 https://www.wowhead.com/news=384268/hardcore-wow-forever-now-available-for-ptr-testing-patch-1-60-2-development
 https://www.wowhead.com/news=384265/all-new-items-discovered-in-wow-forever-yesterday-barrow-deeps-final-bosses
+https://www.wowhead.com/news=384272/blizzard-confirms-raid-lockouts-reset-correctly-despite-group-finder-ui-showing
