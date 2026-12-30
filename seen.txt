@@ -130,3 +130,4 @@ https://www.wowhead.com/news=384314/prey-questline-rewards-blood-elf-racial-cust
 https://www.wowhead.com/news=384332/new-patch-12-2-item-teases-possible-delve-set-bonus
 https://www.wowhead.com/news=384334/all-new-battle-pets-in-patch-12-2-eclipse
 https://www.wowhead.com/news=384361/pvp-journey-track-preview-in-patch-12-2-legacy-elite-sets-twilight-gladiators
+https://www.wowhead.com/news=384365/new-raid-prep-browser-game-raises-concerns-about-the-future-of-encounter-testing
